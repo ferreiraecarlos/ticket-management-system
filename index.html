@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cacau Networks - Tms - Sistema de Gestão de Tickets v1.3.5</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo-container"
+                style="flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; text-align: center;">
+                <img src="cacau-logo.png" alt="Cacau Networks Logo" class="sidebar-logo" style="margin:0;">
+                <h1 style="margin:0;">Ticket Management System</h1>
+                <span
+                    style="font-size: 0.8rem; color: var(--accent-primary); font-weight: bold; background: rgba(255,255,255,0.1); padding: 0.2rem 0.6rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2);">v1.3.5</span>
+            </div>
+            <nav class="nav-menu">
+                <a href="#dashboard" class="nav-item active"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
+                <a href="#new-ticket" class="nav-item"><i class="fa-solid fa-plus-circle"></i> Novo Ticket</a>
+                <a href="#ticket-list" class="nav-item"><i class="fa-solid fa-list"></i> Meus Tickets</a>
+                <a href="#history" class="nav-item"><i class="fa-solid fa-clock-rotate-left"></i> Histórico</a>
+                <a href="#lixeira" class="nav-item"><i class="fa-solid fa-trash-can"></i> Lixeira</a>
+                <a href="#calendar" class="nav-item"><i class="fa-solid fa-calendar-days"></i> Calendário</a>
+                <a href="#notepad" class="nav-item"><i class="fa-solid fa-note-sticky"></i> Bloco de Notas</a>
+                <a href="#clients" id="nav-clients" class="nav-item"><i class="fa-solid fa-address-book"></i> Base de
+                    Clientes</a>
+                <a href="#settings" class="nav-item"><i class="fa-solid fa-gear"></i> Configurações</a>
+                <a href="#audit" id="nav-audit" class="nav-item" style="display:none;"><i
+                        class="fa-solid fa-list-check"></i> Auditoria</a>
+                <a href="#" id="btn-logout" class="nav-item"
+                    style="color: #ef4444; border-top: 1px solid rgba(255,255,255,0.1); margin-top: 1rem;"><i
+                        class="fa-solid fa-arrow-right-from-bracket"></i> Sair</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="top-header">
+                <div class="header-title">
+                    <h2 id="page-title">Dashboard - Ticket Management System</h2>
+                </div>
+                <div class="header-actions">
+                    <div class="user-badge" style="display: flex; align-items: center; gap: 0.5rem; background: var(--bg-main); padding: 0.3rem 0.8rem; border-radius: 20px; border: 1px solid var(--border-color); font-size: 0.85rem; font-weight: 500;">
+                        <i class="fa-solid fa-user-circle" style="color: var(--primary); font-size: 1.1rem;"></i>
+                        <span id="display-logged-user">Carregando...</span>
+                    </div>
+                    <button id="export-csv" class="btn btn-outline" title="Exportar CSV"><i
+                            class="fa-solid fa-file-csv"></i></button>
+                    <button id="export-pdf" class="btn btn-outline" title="Exportar PDF"><i
+                            class="fa-solid fa-file-pdf"></i></button>
+                    <div class="theme-switch-wrapper">
+                        <label class="theme-switch" for="checkbox">
+                            <input type="checkbox" id="checkbox" />
+                            <div class="slider round">
+                                <i class="fa-solid fa-sun icon-sun"></i>
+                                <i class="fa-solid fa-moon icon-moon"></i>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Pages -->
+            <div class="pages">
+                <!-- Dashboard Page -->
+                <section id="dashboard" class="page active">
+
+                    <div class="dashboard-filters panel"
+                        style="margin-bottom: 2rem; display: flex; gap: 1rem; align-items: flex-end;">
+                        <div class="form-group" style="margin-bottom: 0; flex: 1;">
+                            <label for="dash-filter-client">Nome do Cliente</label>
+                            <input type="text" id="dash-filter-client" placeholder="Filtrar por nome..."
+                                autocomplete="off" data-lpignore="true">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0; flex: 1;">
+                            <label for="dash-filter-cnpj">CNPJ</label>
+                            <input type="text" id="dash-filter-cnpj" placeholder="Filtrar por CNPJ..."
+                                autocomplete="off" data-lpignore="true">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0; flex: 1;">
+                            <label for="dash-filter-status">Status</label>
+                            <select id="dash-filter-status">
+                                <option value="Todos">Todos</option>
+                                <option value="Em Aberto">Em Aberto</option>
+                                <option value="Aguardando Cliente">Aguardando Cliente</option>
+                                <option value="Em Tratativa">Em Tratativa</option>
+                                <option value="Encerrado">Encerrado</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="cards-container">
+                        <div class="summary-card card-open">
+                            <div class="card-icon"><i class="fa-solid fa-folder-open"></i></div>
+                            <div class="card-info">
+                                <h3>Em Aberto</h3>
+                                <p id="count-open" class="card-value">0</p>
+                            </div>
+                        </div>
+                        <div class="summary-card card-waiting">
+                            <div class="card-icon"><i class="fa-solid fa-clock"></i></div>
+                            <div class="card-info">
+                                <h3>Aguardando Cliente</h3>
+                                <p id="count-waiting" class="card-value">0</p>
+                            </div>
+                        </div>
+                        <div class="summary-card card-treating">
+                            <div class="card-icon"><i class="fa-solid fa-gears"></i></div>
+                            <div class="card-info">
+                                <h3>Em Tratativa</h3>
+                                <p id="count-treating" class="card-value">0</p>
+                            </div>
+                        </div>
+                        <div class="summary-card card-closed">
+                            <div class="card-icon"><i class="fa-solid fa-check-circle"></i></div>
+                            <div class="card-info">
+                                <h3>Encerrados</h3>
+                                <p id="count-closed" class="card-value">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <div class="panel sla-panel">
+                            <h3>SLAs Críticos (Tempo em Aberto)</h3>
+                            <div class="sla-list" id="sla-list">
+                                <p class="text-muted">Nenhum ticket crítico.</p>
+                            </div>
+                        </div>
+                        <div class="panel status-panel">
+                            <h3>Distribuição de Status</h3>
+                            <div class="status-chart-container">
+                                <div class="status-bar-wrapper">
+                                    <span class="status-label">Abertos</span>
+                                    <div class="status-track">
+                                        <div class="status-fill fill-open" id="bar-open" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <div class="status-bar-wrapper">
+                                    <span class="status-label">Aguardando</span>
+                                    <div class="status-track">
+                                        <div class="status-fill fill-waiting" id="bar-waiting" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <div class="status-bar-wrapper">
+                                    <span class="status-label">Tratativa</span>
+                                    <div class="status-track">
+                                        <div class="status-fill fill-treating" id="bar-treating" style="width: 0%">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="status-bar-wrapper">
+                                    <span class="status-label">Encerrados</span>
+                                    <div class="status-track">
+                                        <div class="status-fill fill-closed" id="bar-closed" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="panel">
+                            <h3><i class="fa-regular fa-calendar-days" style="color: var(--accent-primary);"></i>
+                                Próximos Eventos</h3>
+                            <div id="dash-upcoming-events" style="margin-top: 0.75rem;">
+                                <p class="text-muted">Nenhum evento próximo.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- New Ticket Page -->
+                <section id="new-ticket" class="page">
+                    <div class="panel">
+                        <form id="ticket-form" class="ticket-form">
+                            <div class="form-header">
+                                <h3>Criar Novo Ticket</h3>
+                                <div class="id-badge">ID: <span id="new-ticket-id">Gerando...</span></div>
+                            </div>
+
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="cliente-nome">Nome do Cliente *</label>
+                                    <input type="text" id="cliente-nome" list="clients-datalist" required placeholder="Ex: Empresa X">
+                                    <datalist id="clients-datalist"></datalist>
+                                </div>
+                                <div class="form-group">
+                                    <label for="cliente-cnpj">CNPJ *</label>
+                                    <input type="text" id="cliente-cnpj" required placeholder="00.000.000/0000-00"
+                                        autocomplete="off">
+                                </div>
+                                <div class="form-group">
+                                    <label for="cliente-telefone">Telefone</label>
+                                    <input type="text" id="cliente-telefone" placeholder="(00) 00000-0000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="cliente-email">E-mail</label>
+                                    <input type="email" id="cliente-email" placeholder="contato@empresa.com">
+                                </div>
+                                <div class="form-group full-width">
+                                    <label for="ticket-tecnico">Técnico Responsável</label>
+                                    <select id="ticket-tecnico">
+                                        <option value="">Não atribuído</option>
+                                        <!-- Dynamically populated -->
+                                    </select>
+                                </div>
+                                <div class="form-group full-width">
+                                    <label for="ticket-solicitacao">Solicitação *</label>
+                                    <textarea id="ticket-solicitacao" rows="4" required
+                                        placeholder="Descreva o problema ou solicitação..."></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label for="ticket-orcamento">Orçamento (R$)</label>
+                                    <div class="currency-input">
+                                        <span>R$</span>
+                                        <input type="text" id="ticket-orcamento" placeholder="0,00">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="ticket-category">Categoria</label>
+                                    <select id="ticket-category">
+                                        <option value="">Selecione...</option>
+                                        <option value="Suporte">Suporte</option>
+                                        <option value="Orçamento">Orçamento</option>
+                                        <option value="Reclamação">Reclamação</option>
+                                        <option value="Dúvidas">Dúvidas</option>
+                                    </select>
+                                </div>
+                                <div class="form-group"
+                                    style="display: flex; align-items: center; justify-content: flex-start; gap: 0.5rem; margin-top: 1.5rem;">
+                                    <input type="checkbox" id="ticket-paid" style="width: auto;">
+                                    <label for="ticket-paid" style="margin-bottom: 0;">Marcado como Pago</label>
+                                </div>
+                                <div class="form-group">
+                                    <label for="ticket-status">Status Inicial</label>
+                                    <select id="ticket-status">
+                                        <option value="Em Aberto">Em Aberto</option>
+                                        <option value="Em Tratativa">Em Tratativa</option>
+                                        <option value="Aguardando Cliente">Aguardando Cliente</option>
+                                        <option value="Encerrado">Encerrado</option>
+                                    </select>
+                                </div>
+                                <div class="form-group full-width">
+                                    <label for="ticket-anexo">Anexo (Opcional - Imagem)</label>
+                                    <input type="file" id="ticket-anexo" accept="image/*">
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">Salvar Ticket</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Client Intelligence Panel -->
+                    <div id="client-history-panel" class="panel hidden mt-4">
+                        <h3><i class="fa-solid fa-clock-rotate-left"></i> Histórico do Cliente (<span
+                                id="history-cnpj"></span>)</h3>
+                        <div class="table-responsive">
+                            <table class="data-table" id="history-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Data</th>
+                                        <th>Status</th>
+                                        <th>Solicitação</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- History rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Ticket List / History Page -->
+                <section id="ticket-list" class="page">
+                    <div class="panel">
+                        <div class="table-header">
+                            <h3>Gestão de Tickets</h3>
+                            <div class="table-filters">
+                                <input type="text" id="search-ticket" placeholder="Buscar por ID, Cliente..."
+                                    class="search-input">
+                                <select id="filter-status" class="filter-select">
+                                    <option value="Todos">Todos os Status</option>
+                                    <option value="Em Aberto">Em Aberto</option>
+                                    <option value="Em Tratativa">Em Tratativa</option>
+                                    <option value="Aguardando Cliente">Aguardando Cliente</option>
+                                    <option value="Encerrado">Encerrado</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table" id="main-tickets-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID do Ticket</th>
+                                        <th>Cliente</th>
+                                        <th>Criado Em</th>
+                                        <th>SLA / Idade</th>
+                                        <th>Categoria</th>
+                                        <th>Status</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Ticket rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Calendar Page -->
+                <section id="calendar" class="page">
+                    <div class="panel">
+                        <div class="calendar-header">
+                            <button id="cal-prev" class="btn btn-outline"><i
+                                    class="fa-solid fa-chevron-left"></i></button>
+                            <h3 id="cal-month-year">Mês Ano</h3>
+                            <button id="cal-next" class="btn btn-outline"><i
+                                    class="fa-solid fa-chevron-right"></i></button>
+                        </div>
+                        <div class="calendar-grid">
+                            <!-- Weekdays Header -->
+                            <div class="cal-day-header">Dom</div>
+                            <div class="cal-day-header">Seg</div>
+                            <div class="cal-day-header">Ter</div>
+                            <div class="cal-day-header">Qua</div>
+                            <div class="cal-day-header">Qui</div>
+                            <div class="cal-day-header">Sex</div>
+                            <div class="cal-day-header">Sáb</div>
+                            <!-- Days will be generated by JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Notepad Page -->
+                <section id="notepad" class="page">
+                    <div class="panel notepad-panel">
+                        <div class="notepad-header">
+                            <h3>Bloco de Notas</h3>
+                            <span id="notepad-status" class="text-muted text-sm"></span>
+                        </div>
+                        <textarea id="notepad-text" class="notepad-textarea"
+                            placeholder="Digite suas anotações aqui... O salvamento é automático."></textarea>
+                    </div>
+                </section>
+
+                <!-- Dedicated History Page -->
+                <section id="history" class="page">
+                    <div class="panel">
+                        <div class="form-header">
+                            <h3>Consulta de Histórico</h3>
+                            <p class="text-muted text-sm">Pesquise todo o histórico de um cliente específico buscando
+                                pelo Nome ou CNPJ.</p>
+                        </div>
+                        <div class="search-bar-row mt-4" style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+                            <input type="text" id="history-query-input" class="form-control" style="flex: 1;"
+                                placeholder="Digite o Nome do Cliente ou CNPJ..." autocomplete="off">
+                            <button id="btn-search-history" class="btn btn-primary"><i
+                                    class="fa-solid fa-magnifying-glass"></i> Consultar</button>
+                        </div>
+
+                        <div id="history-results-area" class="hidden">
+                            <h4>Resultados da Busca</h4>
+                            <div class="table-responsive mt-3">
+                                <table class="data-table" id="history-query-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID do Ticket</th>
+                                            <th>Cliente (CNPJ)</th>
+                                            <th>Criado Em</th>
+                                            <th>Categoria</th>
+                                            <th>Status</th>
+                                            <th>Tempo Total</th>
+                                            <th>Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Fetched tickets -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+
+                <!-- Lixeira Page -->
+                <section id="lixeira" class="page">
+                    <div class="panel">
+                        <div class="table-header">
+                            <div>
+                                <h2>Lixeira</h2>
+                                <p class="text-sm text-muted">Tickets que foram removidos do painel principal.</p>
+                            </div>
+                        </div>
+                        <div class="table-responsive mt-3">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Cliente / CNPJ</th>
+                                        <th>Solicitação</th>
+                                        <th>Categoria</th>
+                                        <th>Removido Em</th>
+                                        <th style="width: 150px; text-align: center;">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-trash-body">
+                                    <!-- Populated via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Clients Base Page -->
+                <section id="clients" class="page">
+                    <div class="panel">
+                        <div class="table-header" style="flex-wrap: wrap; gap: 1rem;">
+                            <div>
+                                <h2>Base de Clientes</h2>
+                                <p class="text-sm text-muted">Gerencie os cadastros de clientes da plataforma.</p>
+                            </div>
+                            <div class="table-filters" style="flex: 1; justify-content: flex-end;">
+                                <input type="text" id="search-client" placeholder="Buscar Cliente ou CNPJ..."
+                                    class="search-input" style="max-width: 300px;">
+                                <button id="btn-new-client" class="btn btn-primary"><i class="fa-solid fa-plus"></i>
+                                    Novo Cliente</button>
+                            </div>
+                        </div>
+                        <div class="table-responsive mt-3">
+                            <table class="data-table" id="clients-table">
+                                <thead>
+                                    <tr>
+                                        <th>Empresa</th>
+                                        <th>Contato</th>
+                                        <th>CNPJ</th>
+                                        <th>WhatsApp</th>
+                                        <th style="width: 140px; text-align: center;">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-clients-body">
+                                    <!-- Populated via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Settings Page -->
+                <section id="settings" class="page">
+                    <div class="panel">
+                        <h2>Configurações Globais</h2>
+                        <hr style="margin: 1rem 0;">
+
+                        <!-- Technician Management -->
+                        <div class="settings-group mb-4">
+                            <h3><i class="fa-solid fa-users-gear"></i> Cadastro de Técnicos</h3>
+                            <p class="text-sm text-muted mt-2">Cadastre a equipe para vinculá-los aos chamados.</p>
+
+                            <div class="form-grid mt-3"
+                                style="background: var(--bg-main); padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                                <div class="form-group">
+                                    <label for="tech-nome">Nome do Técnico *</label>
+                                    <input type="text" id="tech-nome" placeholder="Ex: João Silva">
+                                </div>
+                                <div class="form-group">
+                                    <label for="tech-telefone">Telefone</label>
+                                    <input type="text" id="tech-telefone" placeholder="(11) 90000-0000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="tech-email">E-mail (Login)</label>
+                                    <input type="email" id="tech-email" placeholder="tecnico@empresa.com">
+                                </div>
+                                <div class="form-group">
+                                    <label for="tech-role">Perfil de Acesso</label>
+                                    <select id="tech-role">
+                                        <option value="tech">Técnico (Operador)</option>
+                                        <option value="leitura">Somente Leitura</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="tech-senha">Senha</label>
+                                    <input type="password" id="tech-senha" placeholder="Senha de acesso">
+                                </div>
+                                <div class="form-group" style="justify-content: flex-end;">
+                                    <button id="btn-add-tech" class="btn btn-primary"
+                                        style="width: 100%; justify-content: center;"><i class="fa-solid fa-plus"></i>
+                                        Adicionar Técnico</button>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive mt-3">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Nome</th>
+                                            <th>Telefone</th>
+                                            <th>E-mail</th>
+                                            <th>Perfil</th>
+                                            <th style="width: 100px;">Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-techs-body">
+                                        <!-- Populated via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <hr style="margin: 2rem 0; border: none; border-top: 1px solid var(--border-color);">
+
+                        <!-- Appearance -->
+                        <div class="settings-group mb-4">
+                            <h3><i class="fa-solid fa-palette"></i> Aparência</h3>
+                            <div class="form-group mt-3" style="max-width: 400px;">
+                                <label for="setting-font-size">Tamanho da Fonte: <span
+                                        id="font-size-display">Padrão</span></label>
+                                <input type="range" id="setting-font-size" min="12" max="22" step="1" value="16"
+                                    style="width: 100%;">
+                            </div>
+                        </div>
+
+                        <!-- Local Network Access -->
+                        <div class="settings-group mb-4">
+                            <h3><i class="fa-solid fa-network-wired"></i> Acesso Remoto e Rede Local (LAN)</h3>
+                            <p class="text-sm text-muted mt-2">Como este sistema roda 100% no seu navegador off-line,
+                                para que outros computadores da mesma rede acessem você precisa criar um web server
+                                provisório nesta pasta.</p>
+                            <p class="text-sm mt-2">Baixe o script abaixo e dê 2 cliques para rodar. Todos na sua rede
+                                poderão acessar o sistema pelo endereço: <strong>http://[Seu-IP-Local]:[Porta]</strong>
+                            </p>
+
+                            <div class="form-group mt-3 row" style="align-items: end; gap: 1rem; flex-wrap: wrap;">
+                                <div style="flex: 1; max-width: 150px;">
+                                    <label for="setting-server-port">Porta do Servidor:</label>
+                                    <input type="number" id="setting-server-port" value="8000">
+                                </div>
+                                <button id="btn-save-port" class="btn btn-primary" style="height: 42px;">Aplicar
+                                    Porta</button>
+                            </div>
+                            <p class="text-sm text-muted mt-1" style="color: var(--danger-color) !important;">Atenção: A
+                                ferramenta precisa ser reiniciada (fechar prompt e abrir StartServer.bat) para aplicar a
+                                nova porta.</p>
+
+                            <button id="btn-download-server-script" class="btn btn-outline mt-3"><i
+                                    class="fa-brands fa-windows"></i> Baixar StartServer.bat</button>
+                        </div>
+
+                        <!-- External Database connection -->
+                        <div class="settings-group mb-4">
+                            <h3><i class="fa-solid fa-database"></i> Conexão com Banco de Dados Externo (API)</h3>
+                            <p class="text-sm text-muted mt-2">Configure endpoints REST/Webhooks para espelhar os
+                                tickets externamente.</p>
+                            <div class="form-group mt-2">
+                                <label for="setting-db-url">URL do Endpoint REST:</label>
+                                <input type="url" id="setting-db-url"
+                                    placeholder="https://api.seusistema.com.br/tickets">
+                            </div>
+                            <button id="btn-save-db" class="btn btn-primary"><i class="fa-solid fa-cloud-arrow-up"></i>
+                                Salvar Conexão</button>
+                        </div>
+
+                        <!-- Data Backup -->
+                        <div class="settings-group">
+                            <h3><i class="fa-solid fa-floppy-disk"></i> Backup & Migração (JSON)</h3>
+                            <p class="text-sm text-muted mt-2">Exporte toda a base do seu navegador local para um
+                                arquivo .json seguro de backup, ou importe um arquivo JSON antigo para restaurar o
+                                sistema.</p>
+                            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                                <button id="btn-export-json" class="btn btn-primary"><i
+                                        class="fa-solid fa-download"></i> Exportar Banco (.json)</button>
+                                <label class="btn btn-outline" style="cursor: pointer; margin: 0;">
+                                    <i class="fa-solid fa-upload"></i> Importar Banco (.json)
+                                    <input type="file" id="input-import-json" accept=".json" style="display: none;">
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Audit Logs Page -->
+                <section id="audit" class="page">
+                    <div class="panel">
+                        <h2>Logs de Auditoria</h2>
+                        <p class="text-sm text-muted mb-4">Registro detalhado de ações no sistema (Acesso restrito ao
+                            Administrador).</p>
+                        <hr style="margin: 1rem 0;">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Data / Hora</th>
+                                        <th>Usuário</th>
+                                        <th>Ação Realizada</th>
+                                        <th>ID do Ticket Alvo</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-audit-body">
+                                    <!-- Populated via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Ticket Detail Modal -->
+    <div id="ticket-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Ticket <span id="modal-ticket-id"></span></h2>
+                <button class="close-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="ticket-details-grid">
+                    <div class="ticket-info">
+                        <h3>Detalhes do Cliente</h3>
+                        <p><strong>Nome:</strong> <span id="modal-cliente"></span></p>
+                        <p><strong>CNPJ:</strong> <span id="modal-cnpj"></span></p>
+                        <p><strong>Contato:</strong> <span id="modal-contato"></span></p>
+                        <hr>
+                        <h3>Solicitação Original</h3>
+                        <div class="solicitacao-box" id="modal-solicitacao"></div>
+                        <p class="mt-2"><strong>Orçamento:</strong> R$ <span id="modal-orcamento"></span></p>
+                        <p class="mt-2"><strong>Categoria:</strong> <span id="modal-category"></span></p>
+                        <p class="mt-2"><strong>Financeiro:</strong> <span id="modal-paid-status"></span></p>
+                        <p class="mt-2"><strong>Técnico Resp.:</strong> <span id="modal-tecnico-display"
+                                class="text-primary font-bold">Não Atribuído</span></p>
+                        <p class="mt-2 text-muted hidden" id="modal-total-time-container"><strong>Tempo Total de
+                                Resolução:</strong> <span id="modal-total-time" class="sla-warning"></span></p>
+
+                        <div id="modal-anexo-container" class="mt-3" style="max-width: 100%; border-radius: 8px; overflow: hidden; border: 1px solid var(--border-color); display: none;"></div>
+
+                        <div class="status-update-box mt-3" id="modal-edit-controls">
+                            <label for="modal-category-update"><strong>Atualizar Categoria:</strong></label>
+                            <select id="modal-category-update" class="form-control mb-3">
+                                <option value="">Sem Categoria</option>
+                                <option value="Suporte">Suporte</option>
+                                <option value="Orçamento">Orçamento</option>
+                                <option value="Reclamação">Reclamação</option>
+                                <option value="Dúvidas">Dúvidas</option>
+                            </select>
+
+                            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+                                <input type="checkbox" id="modal-paid-update" style="width: auto;">
+                                <label for="modal-paid-update" style="margin-bottom: 0;"><strong>Marcado como
+                                        Pago</strong></label>
+                            </div>
+
+                            <label for="modal-status-update"><strong>Atualizar Status:</strong></label>
+                            <select id="modal-status-update" class="form-control mb-3">
+                                <option value="Em Aberto">Em Aberto</option>
+                                <option value="Em Tratativa">Em Tratativa</option>
+                                <option value="Aguardando Cliente">Aguardando Cliente</option>
+                                <option value="Encerrado">Encerrado</option>
+                            </select>
+
+                            <label for="modal-tecnico-update"><strong>Transferir Técnico:</strong></label>
+                            <select id="modal-tecnico-update" class="form-control">
+                                <option value="">Manter atual...</option>
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+                    </div>
+                    <div class="ticket-log">
+                        <h3>Histórico de Tratativas</h3>
+                        <div class="log-container" id="modal-tratativas-list">
+                            <!-- Logs here -->
+                        </div>
+                        <div class="add-log-box">
+                            <textarea id="new-tratativa" rows="3"
+                                placeholder="Escreva uma nova atualização..."></textarea>
+                            <button id="btn-add-tratativa" class="btn btn-primary mt-2">Adicionar Atualização</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal/Overlay -->
+    <div id="login-overlay" class="modal" style="display: flex; opacity: 1; z-index: 9999; background: var(--bg-main);">
+        <div class="modal-content" style="max-width: 400px; text-align: center; padding: 2rem; margin: auto; position: relative;">
+            <div class="theme-switch-wrapper" style="position: absolute; top: 1.5rem; right: 1.5rem;">
+                <label class="theme-switch" for="login-theme-toggle">
+                    <input type="checkbox" id="login-theme-toggle" />
+                    <div class="slider round">
+                        <i class="fa-solid fa-moon icon-moon"></i>
+                        <i class="fa-solid fa-sun icon-sun"></i>
+                    </div>
+                </label>
+            </div>
+            <img src="cacau-logo.png" alt="Logo"
+                style="width: 150px; display: block; margin: 0 auto 1rem auto; max-width: 100%;">
+            <h2>Acesso Restrito</h2>
+            <p class="text-muted text-sm mb-4">Insira suas credenciais para acessar o sistema.</p>
+            <form id="login-form">
+                <div class="form-group" style="text-align: left; margin-bottom: 1rem;">
+                    <label for="login-username">Usuário / E-mail</label>
+                    <input type="text" id="login-username" required>
+                </div>
+                <div class="form-group" style="text-align: left; margin-bottom: 1.5rem;">
+                    <label for="login-password">Senha</label>
+                    <input type="password" id="login-password" required>
+                </div>
+                <button type="submit" class="btn btn-primary"
+                    style="width: 100%; justify-content: center;">Entrar</button>
+            </form>
+            <p id="login-error" style="color: red; margin-top: 1rem; display: none;"></p>
+
+            <a href="#" id="link-forgot-password"
+                style="display: block; margin-top: 1.5rem; color: var(--accent-primary); text-decoration: none; font-size: 0.9rem;">Esqueci
+                minha senha</a>
+            <button id="btn-back-login" class="btn btn-outline"
+                style="display: none; width: 100%; justify-content: center; margin-top: 1rem;">Voltar para o
+                Login</button>
+
+            <form id="recover-form" style="display: none; text-align: left; margin-top: 1.5rem;">
+                <p class="text-sm mb-3">Informe seu e-mail cadastrado (ou usuário administrador) e a nova senha que
+                    deseja utilizar.</p>
+                <div class="form-group">
+                    <label for="recover-username">E-mail / Usuário</label>
+                    <input type="text" id="recover-username" required autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="recover-password">Nova Senha</label>
+                    <input type="password" id="recover-password" required
+                        placeholder="Min 6 chars, Maiúscula, Especial">
+                </div>
+                <div class="form-group">
+                    <label for="recover-password-confirm">Confirmar Nova Senha</label>
+                    <input type="password" id="recover-password-confirm" required>
+                </div>
+                <button type="submit" class="btn btn-primary"
+                    style="width: 100%; justify-content: center; margin-top: 1rem;">Atualizar Senha</button>
+            </form>
+            <p id="recover-message" style="margin-top: 1rem; display: none;"></p>
+        </div>
+    </div>
+
+    </div>
+    </div>
+
+    <!-- Client Modal -->
+    <div id="client-modal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2 id="client-modal-title">Novo Cliente</h2>
+                <button class="close-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="client-form">
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label for="client-empresa">Empresa *</label>
+                            <input type="text" id="client-empresa" required placeholder="Nome do Cliente">
+                        </div>
+                        <div class="form-group">
+                            <label for="client-contato">Nome do Contato</label>
+                            <input type="text" id="client-contato" placeholder="Responsável">
+                        </div>
+                        <div class="form-group">
+                            <label for="client-cnpj">CNPJ</label>
+                            <input type="text" id="client-cnpj" placeholder="00.000.000/0000-00">
+                        </div>
+                        <div class="form-group">
+                            <label for="client-telefone">Telefone</label>
+                            <input type="text" id="client-telefone" placeholder="(00) 0000-0000">
+                        </div>
+                        <div class="form-group">
+                            <label for="client-whatsapp">WhatsApp</label>
+                            <input type="text" id="client-whatsapp" placeholder="(00) 90000-0000">
+                        </div>
+                        <div class="form-group">
+                            <label for="client-email">E-mail</label>
+                            <input type="email" id="client-email" placeholder="contato@empresa.com">
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="client-observacoes">Observações</label>
+                            <textarea id="client-observacoes" rows="3"
+                                placeholder="Detalhes, contratos, informações adicionais..."></textarea>
+                        </div>
+                    </div>
+                    <div class="form-actions mt-4" style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                        <button type="button" id="btn-client-new-ticket" class="btn btn-outline hidden"
+                            style="color: var(--accent-primary); border-color: var(--accent-primary);"><i
+                                class="fa-solid fa-ticket"></i> Criar Ticket Deste Cliente</button>
+                        <button type="submit" id="btn-save-client" class="btn btn-primary">Salvar Cliente</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
